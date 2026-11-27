@@ -16,7 +16,7 @@ tags:
 
 **Spec:** [Diseño](Dise%C3%B1o.md) del panel, [Plan 1](Plan%201%20-%20Panel%20y%20sincronizaci%C3%B3n.md) (ya ejecutado; su `README.md` y `docs/detalle-json.md` en el repo `Panel`) y las decisiones de abajo.
 
-**Repos:** `~/Escritorio/Hobbies/programacion/Proyectos/Panel` (Tarea 1) y `~/Escritorio/Hobbies/programacion/Proyectos/ProyectoRutina` (Tareas 2 a 7, en la rama `feature/panel`). Los dos ya son repositorios git. Al empezar, copiar este plan a `docs/superpowers/plans/` del repo `ProyectoRutina`.
+**Repos:** `~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PANEL` (Tarea 1) y `~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PESEITOR` (Tareas 2 a 7, en la rama `feature/panel`). Los dos ya son repositorios git. Al empezar, copiar este plan a `docs/superpowers/plans/` del repo `ProyectoRutina`.
 
 ## Decisiones de Franco
 - Se manda **al importar el registro en la PC** (botón "Importar registro"), no directo desde el celular.

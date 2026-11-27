@@ -80,7 +80,7 @@ Hay archivos de ejemplo en [`docs/ejemplos/`](docs/ejemplos/) (`plan-ejemplo.jso
 Levantar un panel de demostración (en el repo `Panel`; usa una base temporal en el puerto 8099 con token `demo`, y se detiene con Ctrl+C):
 
 ```bash
-cd ~/Escritorio/Hobbies/programacion/Proyectos/Panel && scripts/demo.sh
+cd ~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PANEL && scripts/demo.sh
 ```
 
 Correr la prueba contra ese panel, desde otra terminal:
@@ -110,7 +110,7 @@ Después se sube como archivo de un Release nuevo en GitHub. El zip no se commit
 
 ## Compilar, ejecutar y testear
 
-Antes de compilar hace falta instalar en el Maven local la librería `panel:sync-core:1.0.0-SNAPSHOT`, que no está en ningún repositorio público: vive en el repo `Panel` (`~/Escritorio/Hobbies/programacion/Proyectos/Panel`, rama `main`). Las clases genéricas del cliente (conexión, contenedor compartido, validación y claves de ejercicio) vienen de `sync-core`, paquete `panel.cliente`. Desde la carpeta de ese repo:
+Antes de compilar hace falta instalar en el Maven local la librería `panel:sync-core:1.0.0-SNAPSHOT`, que no está en ningún repositorio público: vive en el repo `Panel` (`~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PANEL`, rama `main`). Las clases genéricas del cliente (conexión, contenedor compartido, validación y claves de ejercicio) vienen de `sync-core`, paquete `panel.cliente`. Desde la carpeta de ese repo:
 
 ```bash
 mvn -q -pl sync-core -am install -DskipTests

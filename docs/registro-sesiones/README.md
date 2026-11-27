@@ -62,7 +62,7 @@ Aider arma un mapa de todo el repo, así que **antes de empezar**:
 ## 3. Correr cada tarea
 
 ```bash
-cd ~/Escritorio/Hobbies/programacion/Proyectos/ProyectoRutina
+cd ~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PESEITOR
 git switch -c llm/registro-sesiones          # todo el experimento en una rama aparte
 aider --model ollama_chat/qwen2.5-coder:7b
 ```
