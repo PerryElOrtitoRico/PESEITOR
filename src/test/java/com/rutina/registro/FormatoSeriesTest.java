@@ -1,6 +1,5 @@
-package com.rutina.panel;
+package com.rutina.registro;
 
-import com.rutina.registro.SerieReal;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

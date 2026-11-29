@@ -1,6 +1,5 @@
-package com.rutina.panel;
+package com.rutina.registro;
 
-import com.rutina.registro.SerieReal;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -30,7 +29,7 @@ public final class FormatoSeries {
     }
 
     /** Kilos como texto: enteros sin decimales, si no con coma decimal. */
-    static String kg(double kg) {
+    public static String kg(double kg) {
         return BigDecimal.valueOf(kg).stripTrailingZeros().toPlainString().replace('.', ',');
     }
 }

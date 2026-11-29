@@ -1,6 +1,7 @@
 package com.rutina.panel;
 
 import com.rutina.model.Ejercicio;
+import com.rutina.registro.FormatoSeries;
 import com.rutina.service.datos.EjercicioRepo.RmRegistrado;
 import panel.core.Registro;
 import panel.cliente.Clave;
