@@ -661,7 +661,8 @@ final class PanelMesociclo extends JPanel {
         try {
             var plio = Armado.planesDelMesociclo(ctx.metodologia(), actual, ctx.planes.listar(ctx.perfil.id()),
                     ctx.ejercicios.listar(ctx.perfil.id()));
-            JsonRegistro.escribirPlan(destino, ArmadorPlan.armar(ctx.perfil.nombre(), actual, resultado, ctx.metodologia(), plio));
+            JsonRegistro.escribirPlan(destino, ArmadorPlan.armar(ctx.perfil.nombre(), actual, resultado, ctx.metodologia(), plio,
+                    ctx.mesociclos.listar(ctx.perfil.id())));
             JOptionPane.showMessageDialog(this, "Plan guardado en " + destino
                     + "\nPasalo al celular y cargalo en la app (Inicio → Cargar plan).");
         } catch (Exception e) {

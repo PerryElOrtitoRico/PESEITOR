@@ -26,12 +26,13 @@ class ArmadorPlanTest {
     private static final Metodologia M = DatosIniciales.metodologia();
     private static ResultadoMesociclo res;
     private static PlanCelular plan;
+    private static Mesociclo mes;
 
     @BeforeAll
     static void armar() throws Exception {
         var sentadilla = new Ejercicio(1, 1, "Sentadilla", Tipo.FUERZA, 150.0, null, 100, Map.of(), null, 0, true);
         var biceps = new Ejercicio(2, 1, "Biceps", Tipo.HIPERTROFIA, null, null, 100, Map.of(), null, 0, true);
-        var mes = new Mesociclo(7, 1, LocalDate.of(2026, 10, 26), 2, new ParametrosTipo(0, 72), new ParametrosTipo(200, 70),
+        mes = new Mesociclo(7, 1, LocalDate.of(2026, 10, 26), 2, new ParametrosTipo(0, 72), new ParametrosTipo(200, 70),
                 'A', 3, Map.of(1L, Aproximacion.COMPLEJA), List.of(new Bloque(1, 1, 1L, 100), new Bloque(2, 1, 2L, 100)),
                 "", "", Map.of());
         res = CalculadoraMesociclo.calcular(M, mes, Map.of(1L, sentadilla, 2L, biceps));
@@ -87,5 +88,32 @@ class ArmadorPlanTest {
         assertEquals("4x10", fila.etiqueta());
         assertEquals(List.of(new SerieReal(10, 0.0), new SerieReal(10, 0.0), new SerieReal(10, 0.0), new SerieReal(10, 0.0)),
                 fila.series());
+    }
+
+    @Test
+    void planParaExportarLlevaLosDatosDelPanel() {
+        var p = ArmadorPlan.armar("Franco", mes, res, M, List.of(), List.of(mes));
+        assertEquals(1L, p.perfilId());
+        assertEquals(2026, p.macro());
+        assertEquals(1, p.meso());
+        assertTrue(p.tieneDatosDelPanel());
+        assertEquals(plan.sesiones(), p.sesiones());
+    }
+
+    @Test
+    void planSinNumeracionNoLosTrae() {
+        assertNull(plan.perfilId());
+        assertFalse(plan.tieneDatosDelPanel());
+    }
+
+    @Test
+    void planViejoSinLosCamposSigueLeyendose() {
+        var o = com.google.gson.JsonParser.parseString(JsonRegistro.planAJson(plan)).getAsJsonObject();
+        o.remove("perfilId");
+        o.remove("macro");
+        o.remove("meso");
+        var p = JsonRegistro.planDeJson(o.toString());
+        assertNull(p.macro());
+        assertEquals(plan.sesiones(), p.sesiones());
     }
 }

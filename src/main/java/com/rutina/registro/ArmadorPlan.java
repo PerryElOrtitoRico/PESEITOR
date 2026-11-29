@@ -5,6 +5,7 @@ import com.rutina.model.CeldaPlantilla;
 import com.rutina.model.Mesociclo;
 import com.rutina.model.Metodologia;
 import com.rutina.model.Zona;
+import com.rutina.panel.NumeracionMeso;
 import com.rutina.pdf.PlanConDias;
 import com.rutina.service.calculo.DiaPlio;
 import com.rutina.service.calculo.Pliometria;
@@ -55,6 +56,15 @@ public final class ArmadorPlan {
             semanas.add(dias);
         }
         return new PlanPlio(pc.plan().nivel(), pc.plan().inicio().toString(), semanas);
+    }
+
+    /** Plan para exportar al celular: lleva además perfilId, macro y meso (la numeración sale de los mesociclos del perfil). */
+    public static PlanCelular armar(String perfil, Mesociclo mes, ResultadoMesociclo res, Metodologia m,
+                                    List<PlanConDias> pliometria, List<Mesociclo> delPerfil) {
+        PlanCelular p = armar(perfil, mes, res, m, pliometria);
+        int[] numeracion = NumeracionMeso.de(delPerfil, mes);
+        return new PlanCelular(p.formato(), p.version(), p.perfil(), p.mesocicloId(), p.inicio(), p.microciclos(),
+                p.dias(), p.sesiones(), p.pliometria(), mes.perfilId(), numeracion[0], numeracion[1]);
     }
 
     /** mes.dias() no es null (el mesociclo ya se calculó). */
