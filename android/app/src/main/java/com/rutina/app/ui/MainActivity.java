@@ -154,6 +154,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        SyncPanel.lanzar();
+    }
+
+    @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.principal, menu);
         menu.findItem(R.id.menu_oscuro).setChecked(App.almacen().oscuro());

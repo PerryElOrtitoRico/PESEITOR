@@ -272,6 +272,7 @@ public class SesionActivity extends AppCompatActivity {
         try {
             RegistroCelular nuevo = Sesiones.guardarSesion(App.almacen().registro(plan.mesocicloId()), actual);
             App.almacen().guardarRegistro(nuevo);
+            SyncPanel.lanzar();
             barra.setSubtitle(TextosSesion.lineaFecha(actual.fecha()));
         } catch (IOException e) {
             Dialogos.aviso(this, "No se pudo guardar", String.valueOf(e.getMessage()));
@@ -295,6 +296,7 @@ public class SesionActivity extends AppCompatActivity {
         }
         try {
             App.almacen().guardarRegistro(r.conSesiones(resto));
+            SyncPanel.lanzar();
             crono = Crono.nuevo();
             App.almacen().crono(plan.mesocicloId(), micro, dia, crono);
             quitarNotificacion();

@@ -4,9 +4,13 @@
     <!-- Solo para mostrar el cronómetro en una notificación (Android 13 o más); sin ella el cronómetro anda igual -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Para mandar las sesiones al Panel (opcional: sin conexión configurada la app no usa la red) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".App"
         android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@mipmap/ic_launcher"
         android:label="PESEITOR"
         android:theme="@style/Theme.Rutina">

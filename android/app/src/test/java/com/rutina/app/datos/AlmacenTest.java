@@ -135,4 +135,20 @@ class AlmacenTest {
         a.cargarDesdeTexto(json, true);
         assertEquals(1, a.registro(3).sesiones().size());
     }
+
+    @Test
+    void conexionYHuellasDelPanelSobrevivenAlReabrir() throws IOException {
+        Almacen a = new Almacen(dir);
+        assertNull(a.panelUrl());
+        assertNull(a.panelToken());
+        assertTrue(a.huellasPanel().isEmpty());
+        a.panel("http://panel:8080", "secreto");
+        a.huellasPanel(java.util.Map.of("ses:1:2:3:4", "abc"));
+        a.oscuro(true);
+        Almacen b = new Almacen(dir);
+        assertEquals("http://panel:8080", b.panelUrl());
+        assertEquals("secreto", b.panelToken());
+        assertEquals(java.util.Map.of("ses:1:2:3:4", "abc"), b.huellasPanel());
+        assertTrue(b.oscuro());
+    }
 }

@@ -21,7 +21,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Planes, registros y preferencias en archivos JSON dentro de una carpeta raíz:
@@ -175,7 +177,7 @@ public class Almacen {
     }
 
     /** Borra el plan, su registro y sus cronómetros; si era el activo, deja activo() en null. */
-    public void borrarPlan(long id) throws IOException {
+    public synchronized void borrarPlan(long id) throws IOException {
         Files.deleteIfExists(archivoPlan(id));
         Files.deleteIfExists(archivoRegistro(id));
         JsonObject o = leerPreferencias();
@@ -217,7 +219,7 @@ public class Almacen {
     }
 
     /** Guarda el plan activo (null = ninguno). */
-    public void activo(Long id) throws IOException {
+    public synchronized void activo(Long id) throws IOException {
         JsonObject o = leerPreferencias();
         if (id == null) o.remove("activo"); else o.addProperty("activo", id);
         guardarPreferencias(o);
@@ -229,7 +231,7 @@ public class Almacen {
         return o.has("oscuro") && o.get("oscuro").getAsBoolean();
     }
 
-    public void oscuro(boolean oscuro) throws IOException {
+    public synchronized void oscuro(boolean oscuro) throws IOException {
         JsonObject o = leerPreferencias();
         o.addProperty("oscuro", oscuro);
         guardarPreferencias(o);
@@ -253,7 +255,7 @@ public class Almacen {
         crono(id + "-" + micro + "-" + dia, estado);
     }
 
-    public void crono(String clave, EstadoCrono estado) throws IOException {
+    public synchronized void crono(String clave, EstadoCrono estado) throws IOException {
         JsonObject o = leerPreferencias();
         JsonObject cronos = o.has("cronos") ? o.getAsJsonObject("cronos") : new JsonObject();
         JsonObject c = new JsonObject();
@@ -262,5 +264,53 @@ public class Almacen {
         cronos.add(clave, c);
         o.add("cronos", cronos);
         guardarPreferencias(o);
+    }
+
+    // ---------- Panel ----------
+
+    /** Dirección del Panel; null si no está configurada. */
+    public String panelUrl() {
+        return textoPref(leerPreferencias(), "panelUrl");
+    }
+
+    /** Token del Panel; null si no está configurado. Nunca se muestra ni se escribe en un log. */
+    public String panelToken() {
+        return textoPref(leerPreferencias(), "panelToken");
+    }
+
+    public synchronized void panel(String url, String token) throws IOException {
+        JsonObject o = leerPreferencias();
+        o.addProperty("panelUrl", url);
+        o.addProperty("panelToken", token);
+        guardarPreferencias(o);
+    }
+
+    /** Huella de lo último que el Panel aceptó de cada sesión, por {@code idEnFuente}; vacío si no hay ninguna. */
+    public synchronized Map<String, String> huellasPanel() {
+        Map<String, String> res = new HashMap<>();
+        JsonObject o = leerPreferencias();
+        if (!o.has("panelHuellas") || !o.get("panelHuellas").isJsonObject()) return res;
+        JsonObject h = o.getAsJsonObject("panelHuellas");
+        for (String k : h.keySet()) {
+            String v = textoPref(h, k);
+            if (v != null) res.put(k, v);
+        }
+        return res;
+    }
+
+    public synchronized void huellasPanel(Map<String, String> huellas) throws IOException {
+        JsonObject o = leerPreferencias();
+        JsonObject h = new JsonObject();
+        for (Map.Entry<String, String> e : huellas.entrySet()) h.addProperty(e.getKey(), e.getValue());
+        o.add("panelHuellas", h);
+        guardarPreferencias(o);
+    }
+
+    private static String textoPref(JsonObject o, String clave) {
+        try {
+            return o.has(clave) && !o.get(clave).isJsonNull() ? o.get(clave).getAsString() : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 }
