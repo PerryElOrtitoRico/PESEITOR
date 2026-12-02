@@ -1,5 +1,7 @@
 package com.rutina.ui;
 
+import com.francos.ui.Paleta;
+import com.francos.ui.TemaFrancOS;
 
 import com.rutina.panel.BuzonPanel;
 import com.rutina.panel.EnvioRegistro;
@@ -55,7 +57,6 @@ import javax.swing.table.DefaultTableModel;
 import panel.cliente.ConexionPanel;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -180,7 +181,7 @@ final class PanelMesociclo extends JPanel {
         JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(grilla), abajo);
         split.setResizeWeight(0.6);
         add(split, BorderLayout.CENTER);
-        avisos.setForeground(new Color(170, 60, 0));
+        avisos.setForeground(TemaFrancOS.color(Paleta.Estado.AVISO_TEXTO));
         add(avisos, BorderLayout.SOUTH);
 
         ctx.alCambiar(this::recargar);

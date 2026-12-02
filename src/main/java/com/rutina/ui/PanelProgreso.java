@@ -1,5 +1,9 @@
 package com.rutina.ui;
 
+import com.francos.ui.Paleta;
+import com.francos.ui.Recuadro;
+import com.francos.ui.TemaFrancOS;
+
 import com.rutina.model.Ejercicio;
 import com.rutina.model.Mesociclo;
 import com.rutina.model.PuntoRm;
@@ -20,9 +24,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -38,7 +40,7 @@ final class PanelProgreso extends JPanel {
             + "Este gráfico se completa con el registro de sesiones del celular (pendiente de programar).</div></html>";
 
     private final Contexto ctx;
-    private final JPanel tarjetas = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+    private final JPanel tarjetas = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
     private final JTabbedPane graficos = new JTabbedPane();
     private final DefaultListModel<Ejercicio> modeloEjercicios = new DefaultListModel<>();
     private final JList<Ejercicio> listaEjercicios = new JList<>(modeloEjercicios);
@@ -135,30 +137,24 @@ final class PanelProgreso extends JPanel {
     private void dibujarTarjetas(Map<Long, Ejercicio> ejs) {
         tarjetas.removeAll();
         int semanas = mesociclos.stream().mapToInt(Mesociclo::microciclos).sum();
-        tarjetas.add(tarjeta("Mesociclos armados", mesociclos.size() + (conError > 0 ? "  (+" + conError + " con error, no se muestran)" : "")));
-        tarjetas.add(tarjeta("Semanas planificadas", String.valueOf(semanas)));
-        tarjetas.add(tarjeta("Sesiones entrenadas", "—"));
+        tarjetas.add(tarjeta("Mesociclos armados", String.valueOf(mesociclos.size()),
+                conError > 0 ? "+" + conError + " con error, no se muestran" : null));
+        tarjetas.add(tarjeta("Semanas planificadas", String.valueOf(semanas), null));
+        tarjetas.add(tarjeta("Sesiones entrenadas", "—", null));
         List<Progreso.Mejora> mejoras = Progreso.mejoras(new ArrayList<>(ejs.values()), historial);
         for (Progreso.Mejora m : mejoras.subList(0, Math.min(4, mejoras.size()))) {
-            tarjetas.add(tarjeta(m.nombre(), kg(m.inicial()) + " → " + kg(m.actual()) + " kg  ("
+            tarjetas.add(tarjeta("1RM " + m.nombre(), kg(m.actual()), "kg · desde " + kg(m.inicial()) + " ("
                     + (m.pct() >= 0 ? "+" : "") + String.format("%.1f", m.pct()).replace('.', ',') + " %)"));
         }
-        if (mejoras.isEmpty()) tarjetas.add(tarjeta("Mejoras de 1RM", "cuando actualices algún 1RM"));
+        if (mejoras.isEmpty()) tarjetas.add(tarjeta("Mejoras de 1RM", "—", "cuando actualices algún 1RM"));
         tarjetas.revalidate();
         tarjetas.repaint();
     }
 
-    private static JPanel tarjeta(String titulo, String valor) {
-        JPanel p = new JPanel(new BorderLayout());
-        p.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)),
-                BorderFactory.createEmptyBorder(6, 10, 6, 10)));
-        JLabel t = new JLabel(titulo);
-        t.setForeground(Color.GRAY);
-        JLabel v = new JLabel(valor);
-        v.setFont(v.getFont().deriveFont(Font.BOLD, v.getFont().getSize2D() + 3));
-        p.add(t, BorderLayout.NORTH);
-        p.add(v, BorderLayout.CENTER);
-        return p;
+    private static Recuadro tarjeta(String titulo, String numero, String unidad) {
+        Recuadro r = new Recuadro(titulo);
+        r.setValor(numero, unidad);
+        return r;
     }
 
     // ---- 1RM -------------------------------------------------------------------------------------------------
@@ -259,7 +255,7 @@ final class PanelProgreso extends JPanel {
     private static JPanel aviso(String texto) {
         JPanel p = new JPanel(new BorderLayout());
         JLabel l = new JLabel(texto, SwingConstants.CENTER);
-        l.setForeground(Color.GRAY);
+        l.setForeground(TemaFrancOS.color(Paleta.Neutro.SECUNDARIO));
         p.add(l, BorderLayout.CENTER);
         return p;
     }

@@ -1,5 +1,8 @@
 package com.rutina.ui;
 
+import com.francos.ui.Paleta;
+import com.francos.ui.TemaFrancOS;
+
 import com.rutina.model.Ejercicio;
 import com.rutina.model.Tipo;
 import com.rutina.model.Zona;
@@ -20,7 +23,6 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -161,7 +163,8 @@ final class FichaEjercicio extends JDialog {
             @Override
             public Component getTableCellRendererComponent(JTable tb, Object v, boolean sel, boolean foco, int r, int c) {
                 Component comp = super.getTableCellRendererComponent(tb, v, sel, foco, r, c);
-                if (!sel) comp.setForeground(propias.containsKey(Zona.values()[r]) ? Color.BLACK : Color.GRAY);
+                if (!sel) comp.setForeground(propias.containsKey(Zona.values()[r]) ? tb.getForeground()
+                        : TemaFrancOS.color(Paleta.Neutro.SECUNDARIO));
                 return comp;
             }
         });

@@ -2,7 +2,14 @@ package com.rutina.ui;
 
 import com.rutina.model.PuntoRm;
 import com.rutina.service.calculo.ResultadoMesociclo.PuntoGrafico;
+import com.francos.ui.App;
+import com.francos.ui.Paleta;
+import com.francos.ui.TemaFrancOS;
 import org.jfree.chart.ChartFactory;
+import org.jfree.chart.StandardChartTheme;
+import org.jfree.chart.plot.DefaultDrawingSupplier;
+import org.jfree.chart.renderer.category.StandardBarPainter;
+import org.jfree.chart.renderer.xy.StandardXYBarPainter;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.NumberAxis;
@@ -27,6 +34,8 @@ import javax.swing.JPanel;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Paint;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -39,7 +48,58 @@ public final class Graficos {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yy");
 
+    static {
+        ChartFactory.setChartTheme(tema()); // TemaFrancOS ya está instalado: Graficos se usa recién con la ventana
+    }
+
     private Graficos() {
+    }
+
+    /** Colores de FrancOS: fondos y textos del modo instalado, series empezando por el rojo de la app. */
+    static StandardChartTheme tema() {
+        boolean o = TemaFrancOS.oscuro();
+        Color contenido = TemaFrancOS.color(Paleta.Neutro.CONTENIDO);
+        Color texto = TemaFrancOS.color(Paleta.Neutro.TEXTO);
+        Color secundario = TemaFrancOS.color(Paleta.Neutro.SECUNDARIO);
+        Color linea = TemaFrancOS.color(Paleta.Neutro.LINEA);
+        StandardChartTheme t = new StandardChartTheme("FrancOS");
+        t.setExtraLargeFont(TemaFrancOS.letra(14f, Font.BOLD));
+        t.setLargeFont(TemaFrancOS.letra(12.5f, Font.BOLD));
+        t.setRegularFont(TemaFrancOS.letra(12.5f, Font.PLAIN));
+        t.setSmallFont(TemaFrancOS.letra(11f, Font.PLAIN));
+        t.setChartBackgroundPaint(contenido);
+        t.setPlotBackgroundPaint(contenido);
+        t.setLegendBackgroundPaint(contenido);
+        t.setPlotOutlinePaint(linea);
+        t.setDomainGridlinePaint(linea);
+        t.setRangeGridlinePaint(linea);
+        t.setTitlePaint(texto);
+        t.setSubtitlePaint(secundario);
+        t.setLegendItemPaint(texto);
+        t.setAxisLabelPaint(secundario);
+        t.setTickLabelPaint(secundario);
+        t.setItemLabelPaint(texto);
+        t.setBaselinePaint(linea);
+        t.setCrosshairPaint(secundario);
+        t.setShadowVisible(false);
+        t.setBarPainter(new StandardBarPainter());
+        t.setXYBarPainter(new StandardXYBarPainter());
+        Paint[] series = {Paleta.vivo(App.PESEITOR, o), Paleta.vivo(App.ESTUDIEITOR, o), Paleta.vivo(App.AJEDRECEITOR, o),
+                Paleta.vivo(App.CALOREITOR, o), Paleta.vivo(App.ZANCADEITOR, o), Paleta.vivo(App.PANEL, o)};
+        t.setDrawingSupplier(new DefaultDrawingSupplier(series, series,
+                DefaultDrawingSupplier.DEFAULT_STROKE_SEQUENCE, DefaultDrawingSupplier.DEFAULT_OUTLINE_STROKE_SEQUENCE,
+                DefaultDrawingSupplier.DEFAULT_SHAPE_SEQUENCE));
+        return t;
+    }
+
+    /** Línea horizontal de referencia (objetivo) con su etiqueta legible en claro y oscuro. */
+    private static ValueMarker marca(double valor, Paint color, BasicStroke trazo, String etiqueta) {
+        ValueMarker m = new ValueMarker(valor, color, trazo);
+        m.setLabel(etiqueta);
+        m.setLabelPaint(TemaFrancOS.color(Paleta.Neutro.SECUNDARIO));
+        m.setLabelFont(TemaFrancOS.letra(11f, Font.PLAIN));
+        m.setLabelBackgroundColor(new Color(0, 0, 0, 0));
+        return m;
     }
 
     /** Evolución del 1RM con el objetivo como línea de referencia. */
@@ -56,9 +116,8 @@ public final class Graficos {
         ((LineAndShapeRenderer) plot.getRenderer()).setDefaultShapesVisible(true);
         ((NumberAxis) plot.getRangeAxis()).setAutoRangeIncludesZero(false);
         if (objetivo != null) {
-            ValueMarker m = new ValueMarker(objetivo, new Color(0, 140, 0), new BasicStroke(1.5f));
-            m.setLabel("objetivo " + objetivo);
-            plot.addRangeMarker(m);
+            plot.addRangeMarker(marca(objetivo, TemaFrancOS.color(Paleta.Estado.EXITO), new BasicStroke(1.5f),
+                    "objetivo " + objetivo));
         }
         return panel(chart);
     }
@@ -84,6 +143,12 @@ public final class Graficos {
         CategoryPlot plot = chart.getCategoryPlot();
         NumberAxis eje = new NumberAxis("IMR %");
         eje.setAutoRangeIncludesZero(false);
+        // el eje se crea después del tema: copia letra y colores del eje izquierdo
+        NumberAxis izq = (NumberAxis) plot.getRangeAxis();
+        eje.setLabelFont(izq.getLabelFont());
+        eje.setLabelPaint(izq.getLabelPaint());
+        eje.setTickLabelFont(izq.getTickLabelFont());
+        eje.setTickLabelPaint(izq.getTickLabelPaint());
         plot.setRangeAxis(1, eje);
         plot.setDataset(1, imr);
         plot.mapDatasetToRangeAxis(1, 1);
@@ -114,9 +179,8 @@ public final class Graficos {
         for (Map.Entry<String, List<PuntoRm>> en : series.entrySet()) {
             Double obj = objetivos.get(en.getKey());
             if (obj != null) {
-                ValueMarker m = new ValueMarker(obj, (Color) r.lookupSeriesPaint(i), new BasicStroke(1.2f,
-                        BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[]{6f, 4f}, 0f));
-                m.setLabel("objetivo " + en.getKey());
+                ValueMarker m = marca(obj, r.lookupSeriesPaint(i), new BasicStroke(1.2f,
+                        BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[]{6f, 4f}, 0f), "objetivo " + en.getKey());
                 m.setLabelAnchor(RectangleAnchor.TOP_LEFT);
                 m.setLabelTextAnchor(TextAnchor.BOTTOM_LEFT);
                 plot.addRangeMarker(m);
@@ -124,10 +188,16 @@ public final class Graficos {
             i++;
         }
         int k = 0;
+        Color sombra = TemaFrancOS.color(Paleta.Neutro.SECUNDARIO);
+        Color[] franjasColor = {new Color(sombra.getRed(), sombra.getGreen(), sombra.getBlue(), 28),
+                new Color(sombra.getRed(), sombra.getGreen(), sombra.getBlue(), 10)};
         for (Franja f : franjas) {
             IntervalMarker m = new IntervalMarker(fecha(f.desde()).getTime(), fecha(f.hasta()).getTime(),
-                    k++ % 2 == 0 ? new Color(120, 160, 220, 45) : new Color(120, 200, 140, 45));
+                    franjasColor[k++ % 2]);
             m.setLabel(f.etiqueta());
+            m.setLabelPaint(TemaFrancOS.color(Paleta.Neutro.SECUNDARIO));
+            m.setLabelFont(TemaFrancOS.letra(11f, Font.PLAIN));
+            m.setLabelBackgroundColor(new Color(0, 0, 0, 0));
             m.setLabelAnchor(RectangleAnchor.TOP);
             m.setLabelTextAnchor(TextAnchor.TOP_CENTER);
             plot.addDomainMarker(m, Layer.BACKGROUND);
@@ -167,7 +237,9 @@ public final class Graficos {
     }
 
     private static JPanel panel(JFreeChart chart) {
+        chart.getPlot().setOutlineVisible(false);
         ChartPanel cp = new ChartPanel(chart);
+        cp.setBackground(TemaFrancOS.color(Paleta.Neutro.CONTENIDO));
         cp.setPreferredSize(new Dimension(520, 300));
         return cp;
     }

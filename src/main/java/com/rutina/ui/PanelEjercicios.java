@@ -1,5 +1,7 @@
 package com.rutina.ui;
 
+import com.francos.ui.MarcaEstado;
+
 import com.rutina.model.Ejercicio;
 import com.rutina.model.Tipo;
 
@@ -15,7 +17,11 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.MouseAdapter;
@@ -57,6 +63,23 @@ final class PanelEjercicios extends JPanel {
         }
     }
 
+    /** Columna «Activo»: ✓ Sí / tachado No, así el estado se lee por forma y no solo por texto. */
+    private static final class CeldaEstado implements TableCellRenderer {
+        private final MarcaEstado marca = new MarcaEstado("", MarcaEstado.Estado.HECHO);
+
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean foco, int r, int c) {
+            marca.setEstado("Sí".equals(v) ? MarcaEstado.Estado.HECHO : MarcaEstado.Estado.SALTEADO);
+            marca.setText(String.valueOf(v));
+            marca.setOpaque(true);
+            Color alterna = UIManager.getColor("Table.alternateRowColor");
+            marca.setBackground(sel ? t.getSelectionBackground() : r % 2 == 1 && alterna != null ? alterna : t.getBackground());
+            if (sel) marca.setForeground(t.getSelectionForeground());
+            marca.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
+            return marca;
+        }
+    }
+
     static String titulo(Tipo t) {
         return switch (t) {
             case POTENCIA -> "Potencia";
@@ -93,6 +116,7 @@ final class PanelEjercicios extends JPanel {
                     if (e.getClickCount() == 2) editar();
                 }
             });
+            tabla.getColumnModel().getColumn(4).setCellRenderer(new CeldaEstado());
             add(new JScrollPane(tabla), BorderLayout.CENTER);
             JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
             JButton agregar = new JButton("Agregar");
