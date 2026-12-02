@@ -45,13 +45,10 @@ final class PanelPlantillas extends JPanel {
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
         botones.add(new JLabel("Redondeo de kg:"));
         botones.add(incremento);
-        JButton guardar = new JButton("Guardar");
-        guardar.addActionListener(e -> guardar());
         JButton descartar = new JButton("Descartar cambios");
         descartar.addActionListener(e -> cargar());
         JButton restaurar = new JButton("Restaurar valores originales");
         restaurar.addActionListener(e -> restaurar());
-        botones.add(guardar);
         botones.add(descartar);
         botones.add(restaurar);
         add(botones, BorderLayout.SOUTH);
@@ -78,7 +75,8 @@ final class PanelPlantillas extends JPanel {
         incremento.setSelectedIndex(OpcionesRedondeo.indiceDe(m.incrementoKg()));
     }
 
-    private void guardar() {
+    /** Acción principal de la sección (va en la barra de herramientas). */
+    void guardar() {
         for (JTable t : TABLAS) {
             if (t.isEditing()) t.getCellEditor().stopCellEditing();
         }

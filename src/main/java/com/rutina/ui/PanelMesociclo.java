@@ -1,5 +1,6 @@
 package com.rutina.ui;
 
+
 import com.rutina.panel.BuzonPanel;
 import com.rutina.panel.EnvioRegistro;
 import com.rutina.panel.NumeracionMeso;
@@ -119,8 +120,6 @@ final class PanelMesociclo extends JPanel {
         JButton rearmar = new JButton("Rearmar plan");
         rearmar.setToolTipText("Vuelve a calcular el plan con las tablas guardadas en Plantillas y los ejercicios actuales");
         rearmar.addActionListener(e -> rearmar());
-        JButton exportar = new JButton("Exportar PDF");
-        exportar.addActionListener(e -> exportar());
         JButton recalcular = new JButton("Recalcular con 1RM actuales");
         recalcular.addActionListener(e -> recalcularRm());
         JButton alCelular = new JButton("Plan al celular");
@@ -133,7 +132,6 @@ final class PanelMesociclo extends JPanel {
         traer.setToolTipText("Baja del Panel el registro que subió el celular y lo importa");
         traer.addActionListener(e -> traerRegistro());
         arriba.add(rearmar);
-        arriba.add(exportar);
         arriba.add(alCelular);
         arriba.add(importar);
         arriba.add(traer);
@@ -601,7 +599,8 @@ final class PanelMesociclo extends JPanel {
 
     // ---- exportación ---------------------------------------------------------------------------------------
 
-    private void exportar() {
+    /** Acción principal de la sección (va en la barra de herramientas). */
+    void exportar() {
         if (resultado == null) {
             JOptionPane.showMessageDialog(this, "El mesociclo todavía no se puede calcular: " + avisos.getText().trim());
             return;

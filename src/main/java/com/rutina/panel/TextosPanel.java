@@ -17,4 +17,10 @@ public final class TextosPanel {
         for (String a : advertencias) sb.append('\n').append(a);
         return sb.toString();
     }
+
+    /** Píldora de la barra de herramientas: solo si hay conexión activa con envíos en cola; si no, null. */
+    public static String avisoBarra(boolean activo, int pendientes) {
+        if (!activo || pendientes <= 0) return null;
+        return "Panel sin conexión · " + pendientes + (pendientes == 1 ? " envío esperando" : " envíos esperando");
+    }
 }

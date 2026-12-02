@@ -81,7 +81,6 @@ final class PanelMacrociclo extends JPanel {
         arriba.add(anio);
         anio.setEditor(new JSpinner.NumberEditor(anio, "#"));
         anio.addChangeListener(e -> refrescar());
-        boton(arriba, "Nuevo mesociclo", this::nuevoMesociclo);
         boton(arriba, "Editar", this::editarMesociclo);
         boton(arriba, "Borrar", this::borrarMesociclo);
         boton(arriba, "Armar →", this::armar);
@@ -248,7 +247,8 @@ final class PanelMacrociclo extends JPanel {
 
     // ---- acciones ------------------------------------------------------------------------------------------
 
-    private void nuevoMesociclo() {
+    /** Acción principal de la sección (va en la barra de herramientas). */
+    void nuevoMesociclo() {
         LocalDate d = semanaSeleccionada();
         if (d == null && !mesociclos.isEmpty()) d = mesociclos.get(mesociclos.size() - 1).fin();
         if (d == null) d = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
