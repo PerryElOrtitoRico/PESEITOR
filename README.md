@@ -29,7 +29,7 @@ El PDF no viaja: se exporta en la PC con **Exportar PDF**.
 ### Con archivos
 
 
-1. En la PC, pestaña **Mesociclo → Plan al celular** (sin Panel, o con otro perfil): guarda un `.json` con el plan. Pasalo al celular (WhatsApp a vos mismo, Drive, cable a Descargas).
+1. En la PC, sección **Mesociclo → Plan al celular** (sin Panel, o con otro perfil): guarda un `.json` con el plan. Pasalo al celular (WhatsApp a vos mismo, Drive, cable a Descargas).
 2. En el celular, tocá el archivo y elegí PESEITOR en **Compartir** o **Abrir con**, o en la app **Planes → Cargar archivo**. Después elegís microciclo y día en **Sesión** y anotás; se guarda sola.
 3. Al terminar el mesociclo (o cuando quieras), **Exportar → Compartir registro** o **Guardar en Descargas**, y pasá ese `.json` a la PC.
 4. En la PC, **Mesociclo → Importar registro**. La pestaña **Registro** muestra Planilla vs Entrenado.
@@ -46,7 +46,7 @@ PESEITOR puede mandar lo que entrenás al **Panel**, el servidor personal donde 
 
 ### Qué se manda y cuándo
 
-- **Al tocar Importar registro o Traer del Panel** (pestaña Mesociclo): se manda **cada sesión del archivo** que se importa, aunque sea anterior a la conexión. En el panel queda como una sesión de gimnasio con el esfuerzo del día ("cómo terminé"), la duración y el detalle por ejercicio: lo planificado contra lo hecho, el texto del esfuerzo de cada ejercicio y un aviso si bajaste series, repeticiones o peso o si una casilla no se pudo leer.
+- **Al tocar Importar registro o Traer del Panel** (sección Mesociclo): se manda **cada sesión del archivo** que se importa, aunque sea anterior a la conexión. En el panel queda como una sesión de gimnasio con el esfuerzo del día ("cómo terminé"), la duración y el detalle por ejercicio: lo planificado contra lo hecho, el texto del esfuerzo de cada ejercicio y un aviso si bajaste series, repeticiones o peso o si una casilla no se pudo leer.
 - **Una sesión sin duración no se manda**, porque el panel la necesita para sumar minutos. Tampoco se manda la que no está en el plan. El aviso que muestra la importación dice cuántas quedaron afuera.
 - **Los 1RM se mandan cada vez que se guardan** (como resultado `1rm:<clave>`, para usarlos en las metas del panel). Si guardás otro 1RM el mismo día, gana el último.
 - Reimportar el mismo archivo no duplica nada: cada sesión tiene un id estable y gana el envío más nuevo.
@@ -124,13 +124,13 @@ Después se sube como archivo de un Release nuevo en GitHub. El zip no se commit
 
 ## Compilar, ejecutar y testear
 
-Antes de compilar hace falta instalar en el Maven local la librería `panel:sync-core:1.0.0-SNAPSHOT`, que no está en ningún repositorio público: vive en el repo `Panel` (`~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PANEL`, rama `main`). Las clases genéricas del cliente (conexión, contenedor compartido, validación y claves de ejercicio) vienen de `sync-core`, paquete `panel.cliente`. Desde la carpeta de ese repo:
+Antes de compilar hace falta instalar en el Maven local dos librerías que no están en ningún repositorio público: viven en el repo `Panel` (`~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/PANEL`). Las clases genéricas del cliente (conexión, contenedor compartido, validación y claves de ejercicio) vienen de `panel:sync-core:1.0.0-SNAPSHOT`, paquete `panel.cliente`; la interfaz común de FrancOS (tema claro/oscuro, barra lateral, barra de herramientas, colores) viene de `panel:francos-ui:1.0.0-SNAPSHOT`. Desde la carpeta de ese repo:
 
 ```bash
-mvn -q -pl sync-core -am install -DskipTests
+mvn -q -pl sync-core,francos-ui -am install -DskipTests
 ```
 
-En un clon limpio o en otra PC, `mvn package` falla con un error de `panel:sync-core` sin resolver hasta que se haga esto. Después, desde la carpeta de PESEITOR:
+En un clon limpio o en otra PC, `mvn package` falla con un error de `panel:sync-core` o `panel:francos-ui` sin resolver hasta que se haga esto. Después, desde la carpeta de PESEITOR:
 
 ```bash
 mvn package
@@ -173,4 +173,4 @@ El detalle de cada regla está en [`docs/2026-10-21-generador-rutinas-design.md`
 - `com.rutina.service.calculo`: el motor de cálculo, sin interfaz ni base de datos, con tests.
 - `com.rutina.service.datos`: SQLite y los datos iniciales de las planillas.
 - `com.rutina.pdf`: el exportador.
-- `com.rutina.ui`: la interfaz Swing.
+- `com.rutina.ui`: la interfaz Swing, con el aspecto común de FrancOS (`francos-ui`): barra lateral con las secciones Macrociclo, Mesociclo, Progreso, Ejercicios y Plantillas, y claro u oscuro según el sistema.
