@@ -165,7 +165,7 @@ flowchart LR
     I[Plan de pliometría<br>nivel, 4 semanas] --> G
 ```
 
-El detalle de cada regla está en [`docs/2026-10-21-generador-rutinas-design.md`](docs/2026-10-21-generador-rutinas-design.md).
+El detalle de cada regla está en [`docs/superpowers/specs/2026-10-21-generador-rutinas-design.md`](docs/superpowers/specs/2026-10-21-generador-rutinas-design.md).
 
 ## Estructura
 

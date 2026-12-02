@@ -8,7 +8,7 @@
 
 **Stack:** Java 21, Maven, Swing + FlatLaf 3.4.1, sqlite-jdbc 3.45.1.0, Gson 2.10.1, OpenPDF (última 1.x, paquete `com.lowagie`), JFreeChart 1.5.5, JUnit 5.10.2.
 
-**Spec:** `docs/2026-10-21-generador-rutinas-design.md` (en el plan, "spec §N" se refiere a sus secciones). Leer también `../CLAUDE.md` (convenciones del usuario).
+**Spec:** `docs/superpowers/specs/2026-10-21-generador-rutinas-design.md` (en el plan, "spec §N" se refiere a sus secciones). Leer también `../CLAUDE.md` (convenciones del usuario).
 
 ## Restricciones globales
 
