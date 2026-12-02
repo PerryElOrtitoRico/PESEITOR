@@ -15,7 +15,8 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
+
+import com.google.android.material.appbar.MaterialToolbar;
 
 import com.rutina.app.App;
 import com.rutina.app.R;
@@ -56,7 +57,7 @@ public class PlioActivity extends AppCompatActivity {
     private int semana;
     private int dia;
     private String claveCrono;
-    private Toolbar barra;
+    private MaterialToolbar barra;
     private LinearLayout contenedor;
     private final List<EditText> notas = new ArrayList<>();
 
@@ -91,6 +92,7 @@ public class PlioActivity extends AppCompatActivity {
         }
         claveCrono = SesionesPlio.claveCrono(plan.mesocicloId(), plio.inicio(), semana, dia);
         setContentView(R.layout.activity_plio);
+        Bordes.aplicar(this, false);
         barra = findViewById(R.id.barra_plio);
         barra.setNavigationOnClickListener(v -> finish());
         barra.setTitle("Pliometría · " + SesionesPlio.titulo(semana, dia));

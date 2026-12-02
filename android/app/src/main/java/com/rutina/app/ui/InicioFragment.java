@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/** Pestaña Sesión: elegir plan, microciclo y día, abrir la sesión y ver las sesiones ya anotadas. */
+/** Sección Sesión: elegir plan, microciclo y día, abrir la sesión y ver las sesiones ya anotadas. */
 public class InicioFragment extends Fragment {
 
     private static final String ESTADO_MICRO = "micro";
@@ -197,7 +197,7 @@ public class InicioFragment extends Fragment {
         tituloTabla.setText("Sesiones anotadas: " + sesiones.size() + " de " + plan.sesiones().size());
         tabla.addView(fila(true, "Micro", "Día", "Anotada"));
         for (SesionRegistro s : sesiones) {
-            tabla.addView(fila(false, String.valueOf(s.microciclo()), String.valueOf(s.dia()), Fechas.corta(s.fecha())));
+            tabla.addView(fila(false, String.valueOf(s.microciclo()), String.valueOf(s.dia()), "✓ " + Fechas.corta(s.fecha())));
         }
     }
 

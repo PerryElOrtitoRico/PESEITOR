@@ -26,7 +26,7 @@ import com.rutina.registro.PlanCelular;
 import java.io.IOException;
 import java.util.List;
 
-/** Pestaña Planes: cargar un archivo (plan o registro) o traer el plan del Panel, elegir el plan activo y borrar planes. */
+/** Sección Planes: cargar un archivo (plan o registro) o traer el plan del Panel, elegir el plan activo y borrar planes. */
 public class PlanesFragment extends Fragment {
 
     private LinearLayout lista;
@@ -102,6 +102,8 @@ public class PlanesFragment extends Fragment {
             nombre.setText(plan.perfil() + " · desde " + Fechas.larga(plan.inicio()) + (esActivo ? "  ✓" : ""));
             nombre.setTextColor(requireContext().getColor(R.color.texto));
             nombre.setTextSize(16);
+            nombre.setMinHeight(dp(48));
+            nombre.setGravity(Gravity.CENTER_VERTICAL);
             if (esActivo) nombre.setTypeface(nombre.getTypeface(), android.graphics.Typeface.BOLD);
             nombre.setOnClickListener(x -> activar(plan));
             fila.addView(nombre, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

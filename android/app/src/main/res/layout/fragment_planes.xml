@@ -12,6 +12,7 @@
 
         <Button
             android:id="@+id/cargar_archivo"
+            style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Cargar archivo" />

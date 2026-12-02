@@ -3,17 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:id="@+id/raiz"
     android:orientation="vertical">
 
     <!-- Barra: flecha atrás, "Microciclo N · Día M" con la línea de la fecha, y el cronómetro a la derecha -->
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/barra_sesion"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@drawable/fondo_barra"
-        app:navigationIcon="@drawable/ic_atras"
-        app:subtitleTextAppearance="@style/Rutina.SubtituloBarra"
-        app:titleTextAppearance="@style/Rutina.TituloBarra">
+        app:navigationIcon="@drawable/ic_atras">
 
         <TextView
             android:id="@+id/tiempo"
@@ -26,7 +24,7 @@
             android:textColor="@color/texto"
             android:textSize="20sp"
             android:textStyle="bold" />
-    </androidx.appcompat.widget.Toolbar>
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <LinearLayout
         android:id="@+id/fila_crono"
@@ -37,6 +35,7 @@
 
         <Button
             android:id="@+id/crono_boton"
+            style="@style/Widget.Material3.Button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
@@ -96,6 +95,8 @@
 
             <Button
                 android:id="@+id/borrar_sesion"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:textColor="@color/error"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"

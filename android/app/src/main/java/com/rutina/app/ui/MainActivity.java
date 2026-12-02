@@ -8,10 +8,10 @@ import android.view.MenuItem;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.rutina.app.App;
 import com.rutina.app.R;
 import com.rutina.app.datos.Almacen;
@@ -21,53 +21,31 @@ import com.rutina.registro.RegistroCelular;
 import java.io.IOException;
 
 /**
- * Inicio de PESEITOR: pestañas Sesión · Pliometría · Planes · Exportar. También recibe planes y registros que llegan por el menú
+ * Inicio de PESEITOR: barra de abajo con Sesión · Pliometría · Planes · Exportar. También recibe planes y registros que llegan por el menú
  * Compartir o "Abrir con" de Android, sin mirar el nombre ni el tipo del archivo (decide el campo "formato").
  */
 public class MainActivity extends AppCompatActivity {
 
-    private static final String ESTADO_PESTANA = "pestana";
-
-    private TabLayout pestanas;
+    private BottomNavigationView navegacion;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        setSupportActionBar((Toolbar) findViewById(R.id.barra));
+        Bordes.aplicar(this, true);
+        setSupportActionBar((MaterialToolbar) findViewById(R.id.barra));
 
-        pestanas = findViewById(R.id.pestanas);
-        pestanas.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-            @Override
-            public void onTabSelected(TabLayout.Tab tab) {
-                mostrar(tab.getPosition());
-            }
-
-            @Override
-            public void onTabUnselected(TabLayout.Tab tab) {
-            }
-
-            @Override
-            public void onTabReselected(TabLayout.Tab tab) {
-            }
+        navegacion = findViewById(R.id.navegacion);
+        navegacion.setOnItemSelectedListener(item -> {
+            mostrar(item.getItemId());
+            return true;
         });
-        pestanas.addTab(pestanas.newTab().setText("Sesión"));
-        pestanas.addTab(pestanas.newTab().setText("Pliometría"));
-        pestanas.addTab(pestanas.newTab().setText("Planes"));
-        pestanas.addTab(pestanas.newTab().setText("Exportar"));
 
-        if (savedInstanceState != null) {
-            TabLayout.Tab tab = pestanas.getTabAt(savedInstanceState.getInt(ESTADO_PESTANA, 0));
-            if (tab != null) tab.select();
-        } else {
+        // Al recrearse (girar, cambiar de modo) la barra y el fragmento se restauran solos.
+        if (savedInstanceState == null) {
+            mostrar(R.id.nav_sesion);
             manejarIntent(getIntent());
         }
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt(ESTADO_PESTANA, pestanas.getSelectedTabPosition());
     }
 
     @Override
@@ -77,32 +55,19 @@ public class MainActivity extends AppCompatActivity {
         manejarIntent(intent);
     }
 
-    private void mostrar(int posicion) {
+    private void mostrar(int seccion) {
         Fragment f;
-        switch (posicion) {
-            case 1:
-                f = new PlioFragment();
-                break;
-            case 2:
-                f = new PlanesFragment();
-                break;
-            case 3:
-                f = new ExportarFragment();
-                break;
-            default:
-                f = new InicioFragment();
-        }
+        if (seccion == R.id.nav_plio) f = new PlioFragment();
+        else if (seccion == R.id.nav_planes) f = new PlanesFragment();
+        else if (seccion == R.id.nav_exportar) f = new ExportarFragment();
+        else f = new InicioFragment();
         getSupportFragmentManager().beginTransaction().replace(R.id.contenido, f).commit();
     }
 
-    /** Muestra la pestaña Sesión (y la rearma si ya estaba ahí). */
+    /** Muestra la sección Sesión (y la rearma si ya estaba ahí). */
     void irASesion() {
-        if (pestanas.getSelectedTabPosition() == 0) {
-            mostrar(0);
-        } else {
-            TabLayout.Tab tab = pestanas.getTabAt(0);
-            if (tab != null) tab.select();
-        }
+        if (navegacion.getSelectedItemId() == R.id.nav_sesion) mostrar(R.id.nav_sesion);
+        else navegacion.setSelectedItemId(R.id.nav_sesion);
     }
 
     /** Un archivo recibido por Compartir (ACTION_SEND) o "Abrir con" (ACTION_VIEW). */
@@ -125,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
         if (texto != null) cargarTexto(texto);
     }
 
-    /** Carga un plan o un registro (según su campo "formato"); lo deja activo y muestra la pestaña Sesión. */
+    /** Carga un plan o un registro (según su campo "formato"); lo deja activo y muestra la sección Sesión. */
     void cargarTexto(String texto) {
         cargarTexto(texto, false);
     }

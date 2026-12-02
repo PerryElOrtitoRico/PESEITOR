@@ -31,7 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDate;
 
-/** Pestaña Exportar: compartir el registro del plan activo o guardarlo en un archivo (Descargas). */
+/** Sección Exportar: compartir el registro del plan activo o guardarlo en un archivo (Descargas). */
 public class ExportarFragment extends Fragment {
 
     private static final String TEXTO_ESTADO = "Con el Panel conectado, cada sesión se manda sola al guardarla y al abrir la app. Los botones de archivo siguen sirviendo de respaldo.";
@@ -70,7 +70,7 @@ public class ExportarFragment extends Fragment {
         PlanCelular plan = planActivo();
         panelEstado.setText(plan != null && !plan.tieneDatosDelPanel() ? TEXTO_PLAN_VIEJO : TEXTO_ESTADO);
         if (plan == null) {
-            info.setText("Cargá un plan en la pestaña Planes");
+            info.setText("Cargá un plan en la sección Planes");
             return;
         }
         RegistroCelular r = App.almacen().registro(plan.mesocicloId());
@@ -132,7 +132,7 @@ public class ExportarFragment extends Fragment {
     /** El registro del plan activo, o null (con un aviso) si no hay plan o no hay nada anotado. */
     private RegistroCelular registroParaExportar(PlanCelular plan) {
         if (plan == null) {
-            Dialogos.aviso(requireContext(), "Exportar", "Cargá un plan en la pestaña Planes");
+            Dialogos.aviso(requireContext(), "Exportar", "Cargá un plan en la sección Planes");
             return null;
         }
         RegistroCelular r = App.almacen().registro(plan.mesocicloId());

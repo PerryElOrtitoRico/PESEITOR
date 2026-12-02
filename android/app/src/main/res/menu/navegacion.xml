@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Secciones de la barra de abajo (antes eran pestañas arriba) -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_sesion" android:icon="@drawable/ic_sesion" android:title="Sesión" />
+    <item android:id="@+id/nav_plio" android:icon="@drawable/ic_plio" android:title="Pliometría" />
+    <item android:id="@+id/nav_planes" android:icon="@drawable/ic_planes" android:title="Planes" />
+    <item android:id="@+id/nav_exportar" android:icon="@drawable/ic_exportar" android:title="Exportar" />
+</menu>

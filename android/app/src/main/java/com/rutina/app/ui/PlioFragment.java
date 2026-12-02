@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/** Pestaña Pliometría: elegir plan de pliometría, semana y día del plan activo, abrir la sesión y ver las anotadas. */
+/** Sección Pliometría: elegir plan de pliometría, semana y día del plan activo, abrir la sesión y ver las anotadas. */
 public class PlioFragment extends Fragment {
 
     private View conPlio;
@@ -107,7 +107,7 @@ public class PlioFragment extends Fragment {
         if (plan == null || plan.pliometria().isEmpty()) {
             conPlio.setVisibility(View.GONE);
             sinPlio.setVisibility(View.VISIBLE);
-            sinPlio.setText(plan == null ? "Cargá un plan en la pestaña Planes"
+            sinPlio.setText(plan == null ? "Cargá un plan en la sección Planes"
                     : "Este plan no trae pliometría. En PESEITOR, planificala en Macrociclo y volvé a exportar el plan al celular.");
             return;
         }
@@ -164,7 +164,7 @@ public class PlioFragment extends Fragment {
         tituloTabla.setText("Sesiones anotadas: " + hechas.size() + " de " + total);
         tabla.addView(fila(true, "Semana", "Día", "Anotada"));
         for (SesionPlioRegistro s : hechas) {
-            tabla.addView(fila(false, String.valueOf(s.semana()), String.valueOf(s.dia()), Fechas.corta(s.fecha())));
+            tabla.addView(fila(false, String.valueOf(s.semana()), String.valueOf(s.dia()), "✓ " + Fechas.corta(s.fecha())));
         }
     }
 
