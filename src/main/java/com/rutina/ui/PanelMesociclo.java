@@ -132,12 +132,17 @@ final class PanelMesociclo extends JPanel {
         JButton traer = new JButton("Traer del Panel");
         traer.setToolTipText("Baja del Panel el registro que subió el celular y lo importa");
         traer.addActionListener(e -> traerRegistro());
-        arriba.add(rearmar);
-        arriba.add(alCelular);
-        arriba.add(importar);
-        arriba.add(traer);
-        arriba.add(recalcular);
-        add(arriba, BorderLayout.NORTH);
+        // los botones en su propia fila: con la barra lateral no entran al lado de los selectores a 1280 px
+        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        acciones.add(rearmar);
+        acciones.add(alCelular);
+        acciones.add(importar);
+        acciones.add(traer);
+        acciones.add(recalcular);
+        JPanel filas = new JPanel(new GridLayout(2, 1));
+        filas.add(arriba);
+        filas.add(acciones);
+        add(filas, BorderLayout.NORTH);
 
         selector.addActionListener(e -> {
             if (!cargando) elegir(selector.getSelectedIndex());

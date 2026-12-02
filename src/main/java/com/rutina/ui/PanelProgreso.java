@@ -142,7 +142,7 @@ final class PanelProgreso extends JPanel {
         tarjetas.add(tarjeta("Semanas planificadas", String.valueOf(semanas), null));
         tarjetas.add(tarjeta("Sesiones entrenadas", "—", null));
         List<Progreso.Mejora> mejoras = Progreso.mejoras(new ArrayList<>(ejs.values()), historial);
-        for (Progreso.Mejora m : mejoras.subList(0, Math.min(4, mejoras.size()))) {
+        for (Progreso.Mejora m : mejoras.subList(0, Math.min(3, mejoras.size()))) { // 3: con la barra lateral, a 1280 px no entra una séptima tarjeta
             tarjetas.add(tarjeta("1RM " + m.nombre(), kg(m.actual()), "kg · desde " + kg(m.inicial()) + " ("
                     + (m.pct() >= 0 ? "+" : "") + String.format("%.1f", m.pct()).replace('.', ',') + " %)"));
         }
