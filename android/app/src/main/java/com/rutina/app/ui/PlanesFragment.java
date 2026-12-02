@@ -19,12 +19,14 @@ import com.google.android.material.button.MaterialButton;
 import com.rutina.app.App;
 import com.rutina.app.R;
 import com.rutina.app.logica.Fechas;
+import com.rutina.app.red.PublicadorPanel;
+import com.rutina.registro.Buzon;
 import com.rutina.registro.PlanCelular;
 
 import java.io.IOException;
 import java.util.List;
 
-/** Pestaña Planes: cargar un archivo (plan o registro), elegir el plan activo y borrar planes. */
+/** Pestaña Planes: cargar un archivo (plan o registro) o traer el plan del Panel, elegir el plan activo y borrar planes. */
 public class PlanesFragment extends Fragment {
 
     private LinearLayout lista;
@@ -40,6 +42,7 @@ public class PlanesFragment extends Fragment {
         lista = v.findViewById(R.id.lista_planes);
         vacio = v.findViewById(R.id.sin_planes);
         v.findViewById(R.id.cargar_archivo).setOnClickListener(x -> selector.launch(new String[]{"*/*"}));
+        v.findViewById(R.id.traer_panel).setOnClickListener(x -> traerDelPanel(x));
         return v;
     }
 
@@ -57,6 +60,26 @@ public class PlanesFragment extends Fragment {
         } catch (IOException | SecurityException e) {
             Dialogos.aviso(requireContext(), "No se pudo leer el archivo", String.valueOf(e.getMessage()));
         }
+    }
+
+    /** Baja del buzón del Panel el último plan que subió la PC y lo carga como si fuera un archivo. */
+    private void traerDelPanel(View boton) {
+        String url = App.almacen().panelUrl();
+        String token = App.almacen().panelToken();
+        if (url == null || token == null || url.isEmpty() || token.isEmpty()) {
+            Dialogos.aviso(requireContext(), "Traer del Panel", "Configurá la conexión con el Panel en Exportar.");
+            return;
+        }
+        boton.setEnabled(false);
+        new Thread(() -> {
+            String texto = new PublicadorPanel(url, token).bajarArchivo(Buzon.PLAN);
+            boton.post(() -> {
+                boton.setEnabled(true);
+                if (!isAdded()) return;
+                if (texto == null) Dialogos.aviso(requireContext(), "Traer del Panel", "No hay plan en el Panel, o no se pudo conectar.");
+                else ((MainActivity) requireActivity()).cargarTexto(texto);
+            });
+        }).start();
     }
 
     private void dibujar() {

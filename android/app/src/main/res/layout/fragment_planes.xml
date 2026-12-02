@@ -16,11 +16,17 @@
             android:layout_height="wrap_content"
             android:text="Cargar archivo" />
 
+        <Button
+            android:id="@+id/traer_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Traer del Panel" />
+
         <TextView
             style="@style/Rutina.Etiqueta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Sirve para el plan que exporta el programa de la PC (plan-….json) y para un registro exportado de la app web." />
+            android:text="Cargar archivo sirve para el plan que exporta el programa de la PC (plan-….json) y para un registro exportado. Traer del Panel baja el último plan que subió la PC con Plan al celular." />
 
         <TextView
             android:id="@+id/sin_planes"

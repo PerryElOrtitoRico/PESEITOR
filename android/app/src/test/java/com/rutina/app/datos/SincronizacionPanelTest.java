@@ -44,6 +44,21 @@ class SincronizacionPanelTest {
             recibidos.add(json);
             return acepta;
         }
+
+        final Map<String, String> buzon = new java.util.HashMap<>();
+        int subidas;
+
+        @Override
+        public boolean subirArchivo(String nombre, String contenido) {
+            subidas++;
+            if (acepta) buzon.put(nombre, contenido);
+            return acepta;
+        }
+
+        @Override
+        public String bajarArchivo(String nombre) {
+            return buzon.get(nombre);
+        }
     }
 
     private static PlanCelular plan(boolean conPanel) {
@@ -171,5 +186,49 @@ class SincronizacionPanelTest {
         var f = new Falso();
         assertEquals(0, sinc(f).publicarSesiones(plan(true), null, 1_700_000_000_000L));
         assertEquals(0, sinc(f).publicarSesiones(null, registro(sesion(1, 60, null)), 1_700_000_000_000L));
+    }
+
+    // ---- subirRegistro ----
+
+    @Test
+    void subeElRegistroConElNombreDelMesociclo() {
+        var f = new Falso();
+        var reg = registro(sesion(1, 60, "5.5"));
+        assertTrue(sinc(f).subirRegistro(plan(true), reg));
+        assertEquals(reg.sesiones(), com.rutina.registro.JsonRegistro.registroDeJson(f.buzon.get("peseitor-registro-12")).sesiones());
+    }
+
+    @Test
+    void noResubeElRegistroSiNoCambio() {
+        var f = new Falso();
+        sinc(f).subirRegistro(plan(true), registro(sesion(1, 60, null)));
+        assertFalse(sinc(f).subirRegistro(plan(true), registro(sesion(1, 60, null))));
+        assertEquals(1, f.subidas);
+    }
+
+    @Test
+    void resubeElRegistroSiCambio() {
+        var f = new Falso();
+        sinc(f).subirRegistro(plan(true), registro(sesion(1, 60, null)));
+        assertTrue(sinc(f).subirRegistro(plan(true), registro(sesion(1, 60, "5.5"))));
+        assertEquals(2, f.subidas);
+    }
+
+    @Test
+    void siFallaLaSubidaReintentaLaProximaVez() {
+        var f = new Falso();
+        f.acepta = false;
+        assertFalse(sinc(f).subirRegistro(plan(true), registro(sesion(1, 60, null))));
+        f.acepta = true;
+        assertTrue(sinc(f).subirRegistro(plan(true), registro(sesion(1, 60, null))));
+        assertEquals(2, f.subidas);
+    }
+
+    @Test
+    void planViejoORegistroVacioNoSubeElRegistro() {
+        var f = new Falso();
+        assertFalse(sinc(f).subirRegistro(plan(false), registro(sesion(1, 60, null))));
+        assertFalse(sinc(f).subirRegistro(plan(true), registro()));
+        assertEquals(0, f.subidas);
     }
 }
