@@ -13,9 +13,23 @@ Programa de escritorio para programar mesociclos de sobrecarga con el **método 
 
 ## Registro desde el celular
 
-La app del celular es una app nativa de Android (código en [`android/`](android/)), instalada desde la PC por cable: no usa Play Store, servicios de Google ni internet. Guarda todo en el almacenamiento interno de la app (`com.rutina.app`).
+La app del celular es una app nativa de Android (código en [`android/`](android/)), instalada desde la PC por cable: no usa Play Store ni servicios de Google, y solo usa la red para hablar con el [Panel](#panel) si lo configurás. Guarda todo en el almacenamiento interno de la app (`com.rutina.app`).
 
-1. En la PC, pestaña **Mesociclo → Plan al celular**: guarda un `.json` con el plan. Pasalo al celular (WhatsApp a vos mismo, Drive, cable a Descargas).
+### Con el Panel (sin pasar archivos)
+
+Con la conexión al Panel configurada en la PC (menú **Panel**) y en el celular (**Exportar**), el plan y el registro viajan por el **buzón de archivos** del Panel. Solo para el primer perfil:
+
+1. En la PC, **Mesociclo → Plan al celular** sube el plan al Panel (`peseitor-plan`). Si el Panel no responde, ofrece guardarlo como archivo.
+2. En el celular, **Planes → Traer del Panel** baja el último plan subido y lo deja activo; lo anotado no se pierde.
+3. Cada vez que el celular manda las sesiones al Panel (al guardar una sesión, al volver a la app y al exportar), deja también el registro completo en el buzón (`peseitor-registro-<id del mesociclo>`), solo si cambió.
+4. En la PC, **Mesociclo → Traer del Panel** baja el registro del mesociclo elegido y lo importa igual que **Importar registro** (pregunta antes de perder sesiones).
+
+El PDF no viaja: se exporta en la PC con **Exportar PDF**.
+
+### Con archivos
+
+
+1. En la PC, pestaña **Mesociclo → Plan al celular** (sin Panel, o con otro perfil): guarda un `.json` con el plan. Pasalo al celular (WhatsApp a vos mismo, Drive, cable a Descargas).
 2. En el celular, tocá el archivo y elegí PESEITOR en **Compartir** o **Abrir con**, o en la app **Planes → Cargar archivo**. Después elegís microciclo y día en **Sesión** y anotás; se guarda sola.
 3. Al terminar el mesociclo (o cuando quieras), **Exportar → Compartir registro** o **Guardar en Descargas**, y pasá ese `.json` a la PC.
 4. En la PC, **Mesociclo → Importar registro**. La pestaña **Registro** muestra Planilla vs Entrenado.
@@ -32,7 +46,7 @@ PESEITOR puede mandar lo que entrenás al **Panel**, el servidor personal donde 
 
 ### Qué se manda y cuándo
 
-- **Al tocar Importar registro** (pestaña Mesociclo): se manda **cada sesión del archivo** que se importa, aunque sea anterior a la conexión. En el panel queda como una sesión de gimnasio con el esfuerzo del día ("cómo terminé"), la duración y el detalle por ejercicio: lo planificado contra lo hecho, el texto del esfuerzo de cada ejercicio y un aviso si bajaste series, repeticiones o peso o si una casilla no se pudo leer.
+- **Al tocar Importar registro o Traer del Panel** (pestaña Mesociclo): se manda **cada sesión del archivo** que se importa, aunque sea anterior a la conexión. En el panel queda como una sesión de gimnasio con el esfuerzo del día ("cómo terminé"), la duración y el detalle por ejercicio: lo planificado contra lo hecho, el texto del esfuerzo de cada ejercicio y un aviso si bajaste series, repeticiones o peso o si una casilla no se pudo leer.
 - **Una sesión sin duración no se manda**, porque el panel la necesita para sumar minutos. Tampoco se manda la que no está en el plan. El aviso que muestra la importación dice cuántas quedaron afuera.
 - **Los 1RM se mandan cada vez que se guardan** (como resultado `1rm:<clave>`, para usarlos en las metas del panel). Si guardás otro 1RM el mismo día, gana el último.
 - Reimportar el mismo archivo no duplica nada: cada sesión tiene un id estable y gana el envío más nuevo.
