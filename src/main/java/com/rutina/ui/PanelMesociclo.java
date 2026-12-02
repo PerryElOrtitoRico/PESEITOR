@@ -1,5 +1,6 @@
 package com.rutina.ui;
 
+import com.rutina.panel.BuzonPanel;
 import com.rutina.panel.EnvioRegistro;
 import com.rutina.panel.NumeracionMeso;
 import com.rutina.model.Aproximacion;
@@ -15,6 +16,7 @@ import com.rutina.registro.ComparacionTipo;
 import com.rutina.registro.EscalaDescanso;
 import com.rutina.registro.EscalaFinal;
 import com.rutina.registro.JsonRegistro;
+import com.rutina.registro.PlanCelular;
 import com.rutina.registro.RegistroCelular;
 import com.rutina.registro.ResumenSesion;
 import com.rutina.registro.SesionPlan;
@@ -46,6 +48,7 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 import panel.cliente.ConexionPanel;
@@ -67,6 +70,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** Pestaña Mesociclo: grilla de días y ejercicios arriba; gráfico, registro y exportación. */
 final class PanelMesociclo extends JPanel {
@@ -118,15 +124,19 @@ final class PanelMesociclo extends JPanel {
         JButton recalcular = new JButton("Recalcular con 1RM actuales");
         recalcular.addActionListener(e -> recalcularRm());
         JButton alCelular = new JButton("Plan al celular");
-        alCelular.setToolTipText("Guarda el plan en un archivo .json para cargarlo en la app del celular");
+        alCelular.setToolTipText("Sube el plan al Panel (o lo guarda en un .json) para cargarlo en la app del celular");
         alCelular.addActionListener(e -> planAlCelular());
         JButton importar = new JButton("Importar registro");
         importar.setToolTipText("Lee el registro exportado desde el celular y lo compara con la planilla");
         importar.addActionListener(e -> importarRegistro());
+        JButton traer = new JButton("Traer del Panel");
+        traer.setToolTipText("Baja del Panel el registro que subió el celular y lo importa");
+        traer.addActionListener(e -> traerRegistro());
         arriba.add(rearmar);
         arriba.add(exportar);
         arriba.add(alCelular);
         arriba.add(importar);
+        arriba.add(traer);
         arriba.add(recalcular);
         add(arriba, BorderLayout.NORTH);
 
@@ -651,6 +661,32 @@ final class PanelMesociclo extends JPanel {
             JOptionPane.showMessageDialog(this, "El mesociclo todavía no se puede calcular");
             return;
         }
+        PlanCelular plan;
+        try {
+            var plio = Armado.planesDelMesociclo(ctx.metodologia(), actual, ctx.planes.listar(ctx.perfil.id()),
+                    ctx.ejercicios.listar(ctx.perfil.id()));
+            plan = ArmadorPlan.armar(ctx.perfil.nombre(), actual, resultado, ctx.metodologia(), plio,
+                    ctx.mesociclos.listar(ctx.perfil.id()));
+        } catch (Exception e) {
+            Contexto.error(this, e);
+            return;
+        }
+        ConexionPanel conexion = conexionBuzon();
+        if (conexion == null) {
+            guardarPlanEnArchivo(plan);
+            return;
+        }
+        enFondo(() -> BuzonPanel.subirPlan(conexion, plan), ok -> {
+            if (ok) {
+                JOptionPane.showMessageDialog(this, "Plan subido al Panel.\nEn el celular: Planes → Traer del Panel.");
+            } else if (JOptionPane.showConfirmDialog(this, "No se pudo subir al Panel. ¿Guardarlo como archivo?",
+                    "Plan al celular", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                guardarPlanEnArchivo(plan);
+            }
+        });
+    }
+
+    private void guardarPlanEnArchivo(PlanCelular plan) {
         JFileChooser fc = new JFileChooser();
         fc.setCurrentDirectory(carpetaInicial());
         String perfil = ctx.perfil.nombre().replaceAll("[\\\\/:*?\"<>|]", "_");
@@ -659,15 +695,56 @@ final class PanelMesociclo extends JPanel {
         Path destino = fc.getSelectedFile().toPath();
         if (!destino.toString().toLowerCase().endsWith(".json")) destino = Path.of(destino + ".json");
         try {
-            var plio = Armado.planesDelMesociclo(ctx.metodologia(), actual, ctx.planes.listar(ctx.perfil.id()),
-                    ctx.ejercicios.listar(ctx.perfil.id()));
-            JsonRegistro.escribirPlan(destino, ArmadorPlan.armar(ctx.perfil.nombre(), actual, resultado, ctx.metodologia(), plio,
-                    ctx.mesociclos.listar(ctx.perfil.id())));
+            JsonRegistro.escribirPlan(destino, plan);
             JOptionPane.showMessageDialog(this, "Plan guardado en " + destino
-                    + "\nPasalo al celular y cargalo en la app (Inicio → Cargar plan).");
+                    + "\nPasalo al celular y cargalo en la app (Planes → Cargar archivo).");
         } catch (Exception e) {
             Contexto.error(this, e);
         }
+    }
+
+    /** La conexión si este perfil puede usar el buzón del Panel (el primero, con la conexión activa); si no, null. */
+    private ConexionPanel conexionBuzon() {
+        ConexionPanel c = ctx.panel().get();
+        return ctx.esPerfilDelPanel() && c != null && c.activo() ? c : null;
+    }
+
+    /** Corre {@code tarea} fuera del hilo de Swing (hace red) y pasa el resultado a {@code despues}, ya en Swing. */
+    private <T> void enFondo(Supplier<T> tarea, Consumer<T> despues) {
+        new SwingWorker<T, Void>() {
+            @Override
+            protected T doInBackground() {
+                return tarea.get();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    despues.accept(get());
+                } catch (ExecutionException e) {
+                    Contexto.error(PanelMesociclo.this, e.getCause() instanceof Exception x ? x : e);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }.execute();
+    }
+
+    private void traerRegistro() {
+        if (actual == null) {
+            JOptionPane.showMessageDialog(this, "Elegí primero el mesociclo del registro.");
+            return;
+        }
+        ConexionPanel conexion = conexionBuzon();
+        if (conexion == null) {
+            JOptionPane.showMessageDialog(this, "Traer del Panel funciona con el primer perfil y la conexión activa (menú Panel).");
+            return;
+        }
+        long id = actual.id();
+        enFondo(() -> BuzonPanel.traerRegistro(conexion, id), r -> {
+            if (r.isPresent()) importar(r.get());
+            else JOptionPane.showMessageDialog(this, "No hay registro de este mesociclo en el Panel, o no se pudo conectar.");
+        });
     }
 
     private void importarRegistro() {
@@ -679,7 +756,16 @@ final class PanelMesociclo extends JPanel {
         fc.setCurrentDirectory(carpetaInicial());
         if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
         try {
-            RegistroCelular r = JsonRegistro.leerRegistro(fc.getSelectedFile().toPath());
+            importar(JsonRegistro.leerRegistro(fc.getSelectedFile().toPath()));
+        } catch (Exception e) {
+            Contexto.error(this, e);
+        }
+    }
+
+    /** Guarda el registro del mesociclo elegido (preguntando si pierde sesiones) y lo manda al Panel. */
+    private void importar(RegistroCelular r) {
+        if (actual == null) return;
+        try {
             if (r.mesocicloId() != actual.id()) {
                 JOptionPane.showMessageDialog(this, "El registro es de otro mesociclo (id " + r.mesocicloId()
                                 + "; el elegido es el " + actual.id() + "). No se guardó.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -687,7 +773,7 @@ final class PanelMesociclo extends JPanel {
             }
             int faltan = ctx.registros.cargar(actual.id()).map(g -> g.sesionesQueFaltanEn(r)).orElse(0);
             if (faltan > 0 && JOptionPane.showConfirmDialog(this, "El registro guardado tiene " + faltan
-                            + (faltan == 1 ? " sesión que este archivo no tiene" : " sesiones que este archivo no tiene")
+                            + (faltan == 1 ? " sesión que este registro no tiene" : " sesiones que este registro no tiene")
                             + ". Si lo importás, se pierden.\n¿Reemplazar igual?", "Reemplazar registro",
                     JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) return;
             ctx.registros.guardar(r);
