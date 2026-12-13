@@ -107,26 +107,19 @@ public final class CalculadoraMesociclo {
         Set<Integer> diasConTipo = new TreeSet<>();
         for (int k : idxs) diasConTipo.add(bloques.get(k).dia());
         double[] pesos = DistribucionVolumen.pesosDias(m, dias, diasConTipo);
-        int[] deltas = m.diaDeltaImr().getOrDefault(dias, new int[dias]);
+        int[] orden = DistribucionVolumen.orden(m, dias);
 
         for (int i = 0; i < planes.size(); i++) {
             PlanMicro plan = planes.get(i);
             int[][] repsBloqueZona = new int[bloques.size()][ZONAS.length];
             int[] planDia = DistribucionZonas.repartirEnDias(plan.volumen(), pesos);
             int[] sinDia = new int[dias];
-            int[] imrs = DistribucionVolumen.imrDias(m, plan.imr(), pesos, deltas);
-
-            // Cada día reparte su volumen en zonas con su propio IMR (IMR del microciclo + ΔIMR del día),
-            // así el día de pico no es necesariamente el de más volumen
+            // Las zonas salen del volumen y el IMR de la semana; las más altas van a los días más intensos
+            int[][] zonasDia = DistribucionVolumen.zonasPorDia(
+                    DistribucionZonas.repsPorZona(m, plan.volumen(), plan.imr()), planDia, orden);
             for (int d = 0; d < dias; d++) {
                 if (planDia[d] == 0) continue;
-                int imrDia = imrs[d];
-                if (DistribucionVolumen.imrEnTabla(m, plan.imr() + deltas[d]) != plan.imr() + deltas[d]) {
-                    avisos.add(nombre(tipo) + ", microciclo " + (i + 1) + ", día " + (d + 1) + ": el IMR "
-                            + (plan.imr() + deltas[d]) + " % queda fuera de la tabla, se usa " + imrDia
-                            + " % y los otros días compensan.");
-                }
-                int[] zonas = DistribucionZonas.repsPorZona(m, planDia[d], imrDia);
+                int[] zonas = zonasDia[d];
                 for (int z = 0; z < ZONAS.length; z++) {
                     if (zonas[z] == 0) continue;
                     List<Participante> ps = new ArrayList<>();

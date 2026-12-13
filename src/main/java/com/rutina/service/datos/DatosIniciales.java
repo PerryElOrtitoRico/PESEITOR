@@ -26,7 +26,7 @@ public final class DatosIniciales {
 
     public static Metodologia metodologia() {
         // redondeo de a 2,5 kg: los discos más chicos de un gimnasio común son de 1,25 kg por lado
-        return new Metodologia(variantes(), diaPct(), diaDeltaImr(), ref(), repsPorSerie(), plantillas(), volPlio(), 2.5);
+        return new Metodologia(variantes(), diaPct(), diaOrden(), ref(), repsPorSerie(), plantillas(), volPlio(), 2.5);
     }
 
     // Hoja Calculos: % de volumen y ΔIMR por microciclo
@@ -54,10 +54,15 @@ public final class DatosIniciales {
         return d;
     }
 
-    /** Sin variación: cada día con el IMR del microciclo, hasta que se ajuste en Plantillas → Días. */
-    static Map<Integer, int[]> diaDeltaImr() {
+    /**
+     * Orden de intensidad de cada día (1 = el más intenso): el último día de la semana es el pesado, el de más
+     * volumen pierde intensidad. 3 días: 3 → 1 → 2; 4 días: 4 → 2 → 1 → 3; 5 días: 4 → 2 → 5 → 1 → 3.
+     */
+    static Map<Integer, int[]> diaOrden() {
         Map<Integer, int[]> d = new LinkedHashMap<>();
-        for (int dias = 3; dias <= 5; dias++) d.put(dias, new int[dias]);
+        d.put(3, new int[]{2, 3, 1});
+        d.put(4, new int[]{3, 2, 4, 1});
+        d.put(5, new int[]{4, 2, 5, 1, 3});
         return d;
     }
 

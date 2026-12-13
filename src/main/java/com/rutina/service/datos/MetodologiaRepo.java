@@ -30,8 +30,9 @@ public final class MetodologiaRepo {
              ResultSet rs = st.executeQuery("SELECT json FROM metodologia WHERE id = 1")) {
             if (!rs.next()) return DatosIniciales.metodologia();
             Metodologia m = Database.GSON.fromJson(rs.getString(1), Metodologia.class);
-            if (m.diaDeltaImr() != null) return m;
-            return new Metodologia(m.variantes(), m.diaPct(), DatosIniciales.diaDeltaImr(), m.ref(), m.repsPorSerie(),
+            if (m.diaOrden() != null) return m;
+            // bases de antes del orden de intensidad (tenían ΔIMR por día): toman el orden original
+            return new Metodologia(m.variantes(), m.diaPct(), DatosIniciales.diaOrden(), m.ref(), m.repsPorSerie(),
                     m.plantillas(), m.volPlio(), m.incrementoKg());
         }
     }

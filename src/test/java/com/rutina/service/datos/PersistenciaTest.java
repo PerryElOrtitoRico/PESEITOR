@@ -37,19 +37,28 @@ class PersistenciaTest {
     }
 
     @Test
-    void deltaImrDeLosDiasSeGuarda() throws Exception {
+    void ordenDeLosDiasSeGuarda() throws Exception {
         var repo = new MetodologiaRepo(abrir());
         var m = repo.cargar();
-        m.diaDeltaImr().get(3)[1] = -4;
+        m.diaOrden().put(3, new int[]{1, 2, 3});
         repo.guardar(m);
-        assertArrayEquals(new int[]{0, -4, 0}, repo.cargar().diaDeltaImr().get(3));
+        assertArrayEquals(new int[]{1, 2, 3}, repo.cargar().diaOrden().get(3));
+    }
+
+    @Test
+    void unaBaseConDeltaImrPorDiaCargaElOrdenOriginal() throws Exception {
+        Database db = abrir();
+        try (var st = db.conexion().createStatement()) {
+            st.executeUpdate("UPDATE metodologia SET json = replace(json, '\"diaOrden\"', '\"diaDeltaImr\"') WHERE id = 1");
+        }
+        assertArrayEquals(new int[]{4, 2, 5, 1, 3}, new MetodologiaRepo(db).cargar().diaOrden().get(5));
     }
 
     @Test
     void metodologiaSeGuardaYRestaura() throws Exception {
         var repo = new MetodologiaRepo(abrir());
         var m = repo.cargar();
-        repo.guardar(new com.rutina.model.Metodologia(m.variantes(), m.diaPct(), m.diaDeltaImr(), m.ref(), m.repsPorSerie(),
+        repo.guardar(new com.rutina.model.Metodologia(m.variantes(), m.diaPct(), m.diaOrden(), m.ref(), m.repsPorSerie(),
                 m.plantillas(), m.volPlio(), 1.0));
         assertEquals(1.0, repo.cargar().incrementoKg());
         repo.restaurar();

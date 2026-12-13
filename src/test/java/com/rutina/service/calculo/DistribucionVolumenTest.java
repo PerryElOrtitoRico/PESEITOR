@@ -53,26 +53,32 @@ class DistribucionVolumenTest {
     }
 
     @Test
-    void desvioImrDias() {
-        double[] pct = {0.35, 0.45, 0.20};
-        assertEquals(0, DistribucionVolumen.desvioImrDias(pct, new int[]{-1, -1, 4}), 1e-9);
-        assertEquals(-2.5, DistribucionVolumen.desvioImrDias(pct, new int[]{-3, -5, 4}), 1e-9);
+    void zonasPorDiaLlenaLosDiasMasIntensosConLasZonasMasAltas() {
+        // zonas 55…70 (4 valores para simplificar): 5, 5, 4, 6 reps; días de 8, 7 y 5 reps; orden 3 → 1 → 2
+        int[][] r = DistribucionVolumen.zonasPorDia(new int[]{5, 5, 4, 6}, new int[]{8, 7, 5}, new int[]{2, 3, 1});
+        assertArrayEquals(new int[]{0, 0, 0, 5}, r[2]); // el más intenso: lo más alto
+        assertArrayEquals(new int[]{0, 3, 4, 1}, r[0]);
+        assertArrayEquals(new int[]{5, 2, 0, 0}, r[1]); // el menos intenso: lo que queda, lo más bajo
     }
 
     @Test
-    void imrDiasRecortaYCompensa() {
+    void zonasPorDiaNoCambiaLosTotalesNiElVolumenDeCadaDia() {
         var m = com.rutina.service.datos.DatosIniciales.metodologia();
-        double[] w = {0.35, 0.45, 0.20};
-        assertArrayEquals(new int[]{71, 71, 76}, DistribucionVolumen.imrDias(m, 72, w, new int[]{-1, -1, 4}));
-        // 77 + 4 = 81: el día 3 queda en 80 y el promedio se mantiene en 77 lo más cerca posible
-        int[] r = DistribucionVolumen.imrDias(m, 77, w, new int[]{-1, -1, 4});
-        assertEquals(80, r[2]);
-        double prom = w[0] * r[0] + w[1] * r[1] + w[2] * r[2];
-        assertEquals(77, prom, 0.2);
-        assertArrayEquals(new int[]{77, 76, 80}, r);
-        // por abajo: 61 - 3 = 58 queda en 60 y los otros bajan
-        int[] b = DistribucionVolumen.imrDias(m, 61, w, new int[]{-3, 2, 1});
-        assertEquals(60, b[0]);
-        assertEquals(61 + (0.35 * -3 + 0.45 * 2 + 0.20 * 1), w[0] * b[0] + w[1] * b[1] + w[2] * b[2], 0.25);
+        int[] semana = DistribucionZonas.repsPorZona(m, 137, 75);
+        int[] dias = DistribucionZonas.repartirEnDias(137, new double[]{0.20, 0.15, 0.30, 0.10, 0.25});
+        int[][] r = DistribucionVolumen.zonasPorDia(semana, dias, DistribucionVolumen.orden(m, 5));
+        for (int z = 0; z < semana.length; z++) {
+            int suma = 0;
+            for (int[] dia : r) suma += dia[z];
+            assertEquals(semana[z], suma, "zona " + z);
+        }
+        for (int d = 0; d < dias.length; d++) assertEquals(dias[d], java.util.Arrays.stream(r[d]).sum(), "día " + d);
+    }
+
+    @Test
+    void ordenPorDefectoElDeLaSemana() {
+        var m = com.rutina.service.datos.DatosIniciales.metodologia();
+        assertArrayEquals(new int[]{4, 2, 5, 1, 3}, DistribucionVolumen.orden(m, 5));
+        assertArrayEquals(new int[]{1, 2}, DistribucionVolumen.orden(m, 2)); // sin fila en la tabla
     }
 }

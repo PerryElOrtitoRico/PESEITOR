@@ -75,7 +75,7 @@ Un ejercicio sin 1RM cargado (por ejemplo, auxiliares con peso corporal) se pued
 Pestaña separada, pensada para el usuario "entrenador". Todo es editable y tiene un botón **restaurar valores originales**.
 
 1. **Distribución del volumen por microciclo** (variantes 5A, 5B, 4A, 4B, 4C, 3A, 3B, 3C, 2A, 2B): % de volumen y ΔIMR de cada microciclo.
-2. **Distribución del volumen por día** (3, 4 y 5 días por microciclo).
+2. **Distribución del volumen por día** (3, 4 y 5 días por microciclo) y **orden de intensidad** de los días (1 = el más intenso; por defecto 3 días: 3 → 1 → 2, 4 días: 4 → 2 → 1 → 3, 5 días: 4 → 2 → 5 → 1 → 3).
 3. **Tabla de distribución de repeticiones por intensidad** (IMR 60–80 % → % de repeticiones en cada zona, de 55 a 100 %).
 4. **Repeticiones por serie por zona, por defecto de cada tipo** (potencia y fuerza).
 5. **Plantillas de fuerza básica**: semanas (2–5) × días por semana del ejercicio.
@@ -129,7 +129,7 @@ Es la misma lógica que la hoja Entrenamiento (fila 5 y columnas A–E) del Exce
 
 - Repeticiones del microciclo en la zona z: `R_T,m,z = V_T,m × tablaRef[I_T,m][z]`.
 - **[decisión de diseño]** Cada fila de la tabla se **normaliza para que sume 100 %**, porque la tabla original tiene filas que no suman 100 (ver 11.3).
-- Reparto a los días: `R_T,m,d,z = R_T,m,z × diaPct[d]`, redondeando con el método del **mayor resto**, para que la suma de los días dé exactamente el total de la zona.
+- Reparto a los días (decidido por el usuario, 13/12/2026): cada día conserva su volumen `V_T,m,d`, y los días se llenan en su **orden de intensidad**, cada uno con las zonas **más altas que quedan** de `R_T,m,z`. Así el día más intenso se lleva las repeticiones pesadas y los totales por zona de la semana no cambian: el IMR de la semana es exactamente `I_T,m` y no aparecen repeticiones pesadas de más. Reemplaza al ΔIMR por día, que obligaba al día de poco volumen a subir 4–6 puntos para compensar.
 - Si hay varios ejercicios complejos del mismo tipo en el día, cada uno se lleva su % de cada `R_T,m,d,z` (también con mayor resto).
 - **Techo de intensidad (decidido por el usuario):** un ejercicio no recibe repeticiones en zonas por encima de su techo. Las repeticiones de esas zonas **pasan a los otros ejercicios del mismo tipo de ese día** que sí admiten la zona, en proporción a sus %. **[decisión de diseño]** Si ningún ejercicio del día admite la zona, esas repeticiones quedan sin asignar y se muestran como faltante en los contadores y en el gráfico.
 

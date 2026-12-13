@@ -66,7 +66,7 @@ final class PanelPlantillas extends JPanel {
         int sel = Math.max(0, tabs.getSelectedIndex());
         tabs.removeAll();
         tabs.addTab("Microciclos", tablaVariantes());
-        tabs.addTab("Días", tablaDias());
+        tabs.addTab("Días", null, tablaDias(), "Orden: 1 = el día más intenso; las zonas más altas de la semana van primero a ese día");
         tabs.addTab("Distribución por intensidad", tablaRef());
         tabs.addTab("Reps por serie", tablaReps());
         tabs.addTab("Fuerza básica e hipertrofia", new EditorPlantillas());
@@ -88,27 +88,18 @@ final class PanelPlantillas extends JPanel {
         m.diaPct().forEach((k, v) -> {
             double s = Arrays.stream(v).sum() * 100;
             if (Math.abs(s - 100) > 0.01) problemas.add("Los días de " + k + " suman " + Math.round(s) + " %.");
+            int[] orden = DistribucionVolumen.orden(m, k);
+            if (!Arrays.equals(Arrays.stream(orden).sorted().toArray(), java.util.stream.IntStream.rangeClosed(1, k).toArray())) {
+                problemas.add("El orden de " + k + " días tiene que usar cada número del 1 al " + k + " una vez.");
+            }
         });
         if (!problemas.isEmpty()) {
             JOptionPane.showMessageDialog(this, String.join("\n", problemas) + "\nCorregilo antes de guardar.",
                     "No se guardó", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        List<String> desvios = new ArrayList<>();
-        m.diaPct().forEach((k, v) -> {
-            double s = DistribucionVolumen.desvioImrDias(v, m.diaDeltaImr().get(k));
-            if (Math.abs(s) > 0.01) {
-                desvios.add("Con " + k + " días, Σ Vol% × ΔIMR = " + fmt(s) + ": la semana queda " + fmt(Math.abs(s))
-                        + " puntos de IMR " + (s < 0 ? "por debajo" : "por encima") + " del microciclo.");
-            }
-        });
-        if (!desvios.isEmpty() && JOptionPane.showConfirmDialog(this, String.join("\n", desvios)
-                        + "\nPara que se compensen, Σ Vol% × ΔIMR tiene que dar 0.\n¿Guardar igual?",
-                "ΔIMR de los días", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
-            return;
-        }
         try {
-            Metodologia nueva = new Metodologia(m.variantes(), m.diaPct(), m.diaDeltaImr(), m.ref(), m.repsPorSerie(), m.plantillas(),
+            Metodologia nueva = new Metodologia(m.variantes(), m.diaPct(), m.diaOrden(), m.ref(), m.repsPorSerie(), m.plantillas(),
                     m.volPlio(), OpcionesRedondeo.valorDe(incremento.getSelectedIndex()));
             ctx.metodologiaRepo.guardar(nueva);
             ctx.recargarMetodologia();
@@ -229,20 +220,21 @@ final class PanelPlantillas extends JPanel {
 
     private JScrollPane tablaDias() {
         List<Integer> claves = new ArrayList<>(m.diaPct().keySet());
-        String[] cols = {"Vol% 1", "Vol% 2", "Vol% 3", "Vol% 4", "Vol% 5", "ΔIMR 1", "ΔIMR 2", "ΔIMR 3", "ΔIMR 4", "ΔIMR 5"};
+        String[] cols = {"Vol% 1", "Vol% 2", "Vol% 3", "Vol% 4", "Vol% 5", "Orden 1", "Orden 2", "Orden 3", "Orden 4", "Orden 5"};
         return tabla(claves.size(), cols, f -> claves.get(f) + " días", new Celdas() {
                     public Object leer(int f, int c) {
                         double[] v = m.diaPct().get(claves.get(f));
                         int i = c % 5;
                         if (i >= v.length) return null;
-                        return c < 5 ? fmt(v[i] * 100) : String.valueOf(m.diaDeltaImr().get(claves.get(f))[i]);
+                        return c < 5 ? fmt(v[i] * 100) : String.valueOf(DistribucionVolumen.orden(m, claves.get(f))[i]);
                     }
 
                     public boolean escribir(int f, int c, String s) {
                         Double d = num(s);
                         if (d == null) return false;
                         if (c >= 5) {
-                            m.diaDeltaImr().get(claves.get(f))[c - 5] = (int) Math.round(d);
+                            m.diaOrden().computeIfAbsent(claves.get(f), k -> DistribucionVolumen.orden(m, k).clone())[c - 5] =
+                                    (int) Math.round(d);
                             return true;
                         }
                         if (d < 0) return false;

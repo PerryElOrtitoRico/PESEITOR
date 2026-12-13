@@ -5,6 +5,8 @@ import com.rutina.model.ParametrosTipo;
 import com.rutina.model.VarianteMicro;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -52,49 +54,38 @@ public final class DistribucionVolumen {
         return res;
     }
 
-    /** Σ Vol% × ΔIMR en puntos de IMR: 0 si los días se compensan y la semana queda en el IMR del microciclo. */
-    public static double desvioImrDias(double[] pesos, int[] deltas) {
-        double s = 0;
-        for (int d = 0; d < pesos.length; d++) s += pesos[d] * deltas[d];
-        return s;
-    }
-
     /**
-     * IMR de cada día: el del microciclo más su ΔIMR. Si un día se sale de la tabla queda en el límite, y los
-     * demás días con el tipo suben o bajan de a un punto, repartido, para que el promedio ponderado no cambie.
+     * Reparte las repeticiones por zona de la semana entre los días: siguiendo el orden de intensidad (1 = el más
+     * intenso), cada día completa su volumen con las zonas más altas que quedan. Los totales por zona no cambian, así
+     * el IMR de la semana es el del microciclo y no aparecen repeticiones pesadas de más.
+     *
+     * @return repeticiones [día][zona]
      */
-    public static int[] imrDias(Metodologia m, int imr, double[] pesos, int[] deltas) {
-        int min = minimo(m), max = maximo(m);
-        int[] res = new int[pesos.length];
-        boolean[] recortado = new boolean[pesos.length];
-        double falta = 0;
-        for (int d = 0; d < pesos.length; d++) {
-            int crudo = imr + deltas[d];
-            res[d] = Math.max(min, Math.min(max, crudo));
-            recortado[d] = res[d] != crudo;
-            falta += pesos[d] * (crudo - res[d]);
-        }
-        int[] ajuste = new int[pesos.length];
-        while (true) {
-            int paso = falta > 0 ? 1 : -1;
-            int elegido = -1;
-            for (int d = 0; d < pesos.length; d++) {
-                if (pesos[d] <= 0 || recortado[d] || res[d] + paso < min || res[d] + paso > max) continue;
-                if (Math.abs(falta - paso * pesos[d]) >= Math.abs(falta) - 1e-9) continue;
-                // el día menos tocado hasta ahora; a igualdad, el de más volumen
-                if (elegido < 0 || Math.abs(ajuste[d]) < Math.abs(ajuste[elegido])
-                        || (Math.abs(ajuste[d]) == Math.abs(ajuste[elegido]) && pesos[d] > pesos[elegido])) elegido = d;
+    public static int[][] zonasPorDia(int[] zonasSemana, int[] volumenDia, int[] orden) {
+        int[] quedan = zonasSemana.clone();
+        int[][] res = new int[volumenDia.length][zonasSemana.length];
+        Integer[] dias = new Integer[volumenDia.length];
+        for (int d = 0; d < dias.length; d++) dias[d] = d;
+        Arrays.sort(dias, Comparator.comparingInt((Integer d) -> d < orden.length ? orden[d] : Integer.MAX_VALUE));
+        for (int d : dias) {
+            int falta = volumenDia[d];
+            for (int z = quedan.length - 1; z >= 0 && falta > 0; z--) {
+                int toma = Math.min(falta, quedan[z]);
+                res[d][z] = toma;
+                quedan[z] -= toma;
+                falta -= toma;
             }
-            if (elegido < 0) return res;
-            res[elegido] += paso;
-            ajuste[elegido] += paso;
-            falta -= paso * pesos[elegido];
         }
+        return res;
     }
 
-    /** El IMR recortado al rango de la tabla de distribución. */
-    public static int imrEnTabla(Metodologia m, int imr) {
-        return Math.max(minimo(m), Math.min(maximo(m), imr));
+    /** Orden de intensidad para esa cantidad de días; si la tabla no lo tiene, el orden de la semana. */
+    public static int[] orden(Metodologia m, int dias) {
+        int[] o = m.diaOrden() == null ? null : m.diaOrden().get(dias);
+        if (o != null && o.length == dias) return o;
+        int[] res = new int[dias];
+        for (int d = 0; d < dias; d++) res[d] = d + 1;
+        return res;
     }
 
     private static int minimo(Metodologia m) {

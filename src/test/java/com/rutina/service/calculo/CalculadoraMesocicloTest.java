@@ -166,17 +166,17 @@ class CalculadoraMesocicloTest {
     }
 
     @Test
-    void elDiaDePicoLlevaMasIntensidadAunqueTengaMenosVolumen() throws Exception {
-        var deltas = new java.util.LinkedHashMap<>(M.diaDeltaImr());
-        deltas.put(3, new int[]{0, -4, 5}); // día 2: 45 % del volumen; día 3: 20 % pero pico
-        var m = new Metodologia(M.variantes(), M.diaPct(), deltas, M.ref(), M.repsPorSerie(), M.plantillas(),
-                M.volPlio(), M.incrementoKg());
-        var r = CalculadoraMesociclo.calcular(m, mesociclo(new ParametrosTipo(0, 72), 'A',
+    void elDiaMasIntensoLlevaLasZonasAltasSinCambiarElImrDeLaSemana() throws Exception {
+        // 3 días, orden 3 → 1 → 2: el día 2 tiene el 45 % del volumen y el día 3 el 20 %, pero es el más intenso
+        var r = CalculadoraMesociclo.calcular(M, mesociclo(new ParametrosTipo(0, 72), 'A',
                         List.of(new Bloque(2, 1, 1L, 100), new Bloque(3, 1, 2L, 100))),
                 Map.of(1L, fuerza(1, 100.0, 100), 2L, fuerza(2, 100.0, 100)));
         var dia2 = r.bloques().get(0).semanas().get(0);
         var dia3 = r.bloques().get(1).semanas().get(0);
         assertTrue(dia2.volumen() > dia3.volumen());
         assertTrue(imrReal(dia3) > imrReal(dia2) + 5, imrReal(dia2) + " vs " + imrReal(dia3));
+        int reps = dia2.volumen() + dia3.volumen();
+        double imrSemana = (imrReal(dia2) * dia2.volumen() + imrReal(dia3) * dia3.volumen()) / reps;
+        assertEquals(r.real().get(0).imr(), imrSemana, 1e-9);
     }
 }

@@ -7,7 +7,7 @@ import java.util.Map;
  *
  * @param variantes    "5A" → % de volumen y ΔIMR por microciclo
  * @param diaPct       cantidad de días (3, 4, 5) → fracción del volumen del microciclo por día
- * @param diaDeltaImr  cantidad de días → variación de IMR de cada día respecto del microciclo
+ * @param diaOrden     cantidad de días → orden de intensidad de cada día (1 = el más intenso)
  * @param ref          IMR (60–80) → pesos de repeticiones por zona (10 zonas, de 55 a 100 %)
  * @param repsPorSerie tipo → repeticiones por serie de cada zona (10 valores)
  * @param plantillas   plantillas de fuerza básica e hipertrofia
@@ -17,7 +17,7 @@ import java.util.Map;
 public record Metodologia(
         Map<String, VarianteMicro> variantes,
         Map<Integer, double[]> diaPct,
-        Map<Integer, int[]> diaDeltaImr,
+        Map<Integer, int[]> diaOrden,
         Map<Integer, double[]> ref,
         Map<Tipo, int[]> repsPorSerie,
         Map<ClavePlantilla, Plantilla> plantillas,
